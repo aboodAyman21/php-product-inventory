@@ -6,28 +6,43 @@ session_start();
 // ============================================
 
 class Database {
-    private $host = "localhost";
-    private $db_name = "product_management";
-    private $username = "root";
-    private $password = "";
+    private $host;
+    private $db_name;
+    private $username;
+    private $password;
+    private $port;
     public $conn;
+
+    public function __construct() {
+        $this->host     = getenv("DB_HOST");
+        $this->db_name  = getenv("DB_NAME");
+        $this->username = getenv("DB_USER");
+        $this->password = getenv("DB_PASS");
+        $this->port     = getenv("DB_PORT") ?: 3306;
+    }
 
     public function getConnection() {
         $this->conn = null;
         try {
+            $dsn = "mysql:host={$this->host};port={$this->port};dbname={$this->db_name};charset=utf8mb4";
             $this->conn = new PDO(
-                "mysql:host=" . $this->host . ";dbname=" . $this->db_name . ";charset=utf8mb4",
+                $dsn,
                 $this->username,
-                $this->password
+                $this->password,
+                [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_EMULATE_PREPARES => false
+                ]
             );
-            $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $this->conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-        } catch(PDOException $exception) {
-            die("خطأ في الاتصال بقاعدة البيانات: " . $exception->getMessage());
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            die("Database connection error");
         }
         return $this->conn;
     }
 }
+
 
 //Data cleaning function
 function sanitize($data) {

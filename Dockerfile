@@ -8,7 +8,7 @@ COPY . /var/www/html/
 
 # If your main file is index2.php, make it the default page
 RUN if [ -f /var/www/html/index2.php ] && [ ! -f /var/www/html/index.php ]; then \
-      mv /var/www/html/index2.php /var/www/html/index.php; \
+      mv /var/www/html/index.php /var/www/html/index.php; \
     fi
 
-EXPOSE 80
+EXPOSE 80 
